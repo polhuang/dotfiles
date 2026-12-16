@@ -186,17 +186,17 @@ hl.curve("quick",        { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 }  
 hl.curve("overshot",     { type = "bezier", points = { { 0.7, 0.6 }, { 0.1, 1.1 } } })
 hl.curve("snappy",       { type = "spring", mass = 1, stiffness = 320, dampening = 26 })
 
-hl.animation({ leaf = "windows",          enabled = true, speed = 4,   spring = "snappy",       style = "popin 85%" })
-hl.animation({ leaf = "windowsIn",        enabled = true, speed = 3.5, spring = "snappy",       style = "popin 85%" })
-hl.animation({ leaf = "windowsOut",       enabled = true, speed = 2.5, bezier = "quick",        style = "popin 85%" })
-hl.animation({ leaf = "windowsMove",      enabled = true, speed = 3.5, spring = "snappy" })
-hl.animation({ leaf = "border",           enabled = true, speed = 6,   bezier = "easeOutQuint" })
-hl.animation({ leaf = "fade",             enabled = true, speed = 3,   bezier = "easeOutQuint" })
-hl.animation({ leaf = "layers",           enabled = true, speed = 2.5, bezier = "easeOutQuint" })
-hl.animation({ leaf = "layersIn",         enabled = true, speed = 2.5, bezier = "easeOutQuint", style = "fade" })
-hl.animation({ leaf = "layersOut",        enabled = true, speed = 2,   bezier = "quick",        style = "fade" })
-hl.animation({ leaf = "workspaces",       enabled = true, speed = 4,   bezier = "overshot",     style = "slide" })
-hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3,   bezier = "easeOutQuint", style = "slide" })
+hl.animation({ leaf = "windows",          enabled = true, speed = 5,   spring = "snappy",       style = "popin 85%" })
+hl.animation({ leaf = "windowsIn",        enabled = true, speed = 5,   spring = "snappy",       style = "popin 85%" })
+hl.animation({ leaf = "windowsOut",       enabled = true, speed = 4,   bezier = "quick",        style = "popin 85%" })
+hl.animation({ leaf = "windowsMove",      enabled = true, speed = 5,   spring = "snappy" })
+hl.animation({ leaf = "border",           enabled = true, speed = 10,  bezier = "easeOutQuint" })
+hl.animation({ leaf = "fade",             enabled = true, speed = 4,   bezier = "easeOutQuint" })
+hl.animation({ leaf = "layers",           enabled = true, speed = 3,   bezier = "easeOutQuint" })
+hl.animation({ leaf = "layersIn",         enabled = true, speed = 3,   bezier = "easeOutQuint", style = "fade" })
+hl.animation({ leaf = "layersOut",        enabled = true, speed = 2.5, bezier = "quick",        style = "fade" })
+hl.animation({ leaf = "workspaces",       enabled = true, speed = 6,   bezier = "overshot",     style = "slide" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 6,   bezier = "overshot",     style = "slide" })
 
 ---------------------
 ---- KEYBINDINGS ----
