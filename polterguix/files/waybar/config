@@ -43,10 +43,7 @@
         "on-click": "rofi -show drun"
     },
     "hyprland/workspaces": {
-        "all-outputs": true,
-        "persistent-workspaces": {
-            "*": 9
-        },
+        "all-outputs": false,
         "disable-scroll": true,
         "show-special": true,
         "on-click": "activate",

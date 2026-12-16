@@ -54,7 +54,7 @@ local prog = {
     menu                = "~/.config/rofi/scripts/launcher_t1",
     editor              = "emacsclient -c -a=''",
     browser             = "firefox --enable-features=UseOzonePlatform --ozone-platform=wayland --enable-wayland-ime",
-    agenda              = [[emacsclient -c -e '(progn (org-agenda nil "d") (delete-other-windows))' & ticktick]],
+    agenda              = [[emacsclient -c -a='' -e '(progn (org-agenda nil "d") (delete-other-windows))' & ticktick]],
     capture             = [[emacsclient -c -a='' -e '(progn (org-roam-dailies-capture-today) (delete-other-windows) (setq my/delete-frame-after-capture 1))']],
     pbrowser            = "librewolf",
     dictionary          = "~/.config/rofi/scripts/rofi_dictionary.sh",
@@ -62,7 +62,7 @@ local prog = {
     clear_notifications = "swaync-client -C",
     openclaw            = [[ghostty -e zsh -c 'eval "$(keychain --eval --quiet id_ed25519)" && ssh -t akhetaten "source ~/.nvm/nvm.sh && openclaw tui"']],
     password            = "1password",
-    mail                = "emacsclient -c -e '(mu4e)'",
+    mail                = "emacsclient -c -a='' -e '(mu4e)'",
 }
 M.prog = prog
 
@@ -75,18 +75,25 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_RUNTIME_DIR DBUS_SESSION_BUS_ADDRESS")
     hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XDG_RUNTIME_DIR DBUS_SESSION_BUS_ADDRESS")
     hl.exec_cmd("systemctl --user start sunshine")
-    hl.exec_cmd("waybar & hyprpaper & swaync & hypridle & hyprshade auto & udiskie & nm-applet & slack")
+    hl.exec_cmd("waybar")
+    hl.exec_cmd("hyprpaper")
+    hl.exec_cmd("swaync")
+    hl.exec_cmd("hypridle")
+    hl.exec_cmd("hyprshade auto")
+    hl.exec_cmd("udiskie")
+    hl.exec_cmd("nm-applet")
+    hl.exec_cmd("slack")
+    hl.exec_cmd("fcitx5 -d")
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
 
-    hl.exec_cmd("keymapp",                     { workspace = "special:keys silent" })
-    hl.exec_cmd(prog.btop,                     { workspace = "special:admin silent" })
-    hl.exec_cmd("protonmail-bridge",           { workspace = "special:utils silent" })
-    hl.exec_cmd("obs --disable-shutdown-check",{ workspace = "special:utils silent" })
-    hl.exec_cmd("1password",                   { workspace = "special:utils silent" })
-    hl.exec_cmd("spotify-launcher",            { workspace = "special:music silent" })
-    hl.exec_cmd("wasistlos",                   { workspace = "special:chat silent" })
-    hl.exec_cmd("fcitx5",                      { workspace = "special:chat silent" })
+    hl.exec_cmd("keymapp",                      { workspace = "special:keys silent" })
+    hl.exec_cmd(prog.btop,                      { workspace = "special:admin silent" })
+    hl.exec_cmd("protonmail-bridge",            { workspace = "special:utils silent" })
+    hl.exec_cmd("obs --disable-shutdown-check", { workspace = "special:utils silent" })
+    hl.exec_cmd("1password",                    { workspace = "special:utils silent" })
+    hl.exec_cmd("spotify-launcher",             { workspace = "special:music silent" })
+    hl.exec_cmd("wasistlos",                    { workspace = "special:chat silent" })
 
     actions.run_startup(prog.editor)
 end)
@@ -156,11 +163,6 @@ hl.config({
     },
 })
 
-hl.device({
-    name        = "epic-mouse-v1",
-    sensitivity = -0.5,
-})
-
 --------------------
 ---- ANIMATIONS ----
 --------------------
@@ -185,7 +187,7 @@ hl.animation({ leaf = "windowsMove", enabled = true, speed = 5,  bezier = "defau
 ---------------------
 
 hl.bind(mainMod .. " + SHIFT + C", hl.dsp.window.close())
-hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exit())
+hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + T",         hl.dsp.layout("togglesplit"))
 hl.bind(mainMod .. " + W",         hl.dsp.exec_cmd("pkill rofi || " .. prog.menu))
 hl.bind(mainMod .. " + M",         function() actions.toggle_gaps() end)
@@ -203,7 +205,8 @@ hl.bind(mainMod .. " + V",                  hl.dsp.workspace.toggle_special("ope
 -- utilities
 hl.bind(mainMod .. " + C",     hl.dsp.exec_cmd("pkill rofi || cliphist list | rofi -dmenu | cliphist decode | wl-copy"), { release = true })
 hl.bind(mainMod .. " + D",     hl.dsp.exec_cmd("pkill rofi || " .. prog.dictionary), { release = true })
-hl.bind(mainMod .. " + EQUAL", hl.dsp.exec_cmd(prog.postoffice))
+hl.bind(mainMod .. " + EQUAL",         hl.dsp.exec_cmd(prog.postoffice))
+hl.bind(mainMod .. " + SHIFT + EQUAL", hl.dsp.exec_cmd(prog.clear_notifications))
 
 -- modify window
 hl.bind(mainMod .. " + CTRL + F", hl.dsp.window.float({ action = "toggle" }))
@@ -311,7 +314,7 @@ hl.bind("CTRL + ALT + SHIFT + O", hl.dsp.send_shortcut({ mods = "ALT", key = "F9
 
 hl.window_rule({
     name      = "btop-to-admin",
-    match     = { title = "btop" },
+    match     = { class = "^kitty$", title = "^btop$" },
     workspace = "special:admin",
 })
 
@@ -359,7 +362,7 @@ hl.window_rule({
 -- keep 1Password quick access focused
 hl.window_rule({
     name         = "1password-quick-access-focus",
-    match        = { title = "(Quick Access — 1Password)" },
+    match        = { title = "^Quick Access — 1Password$" },
     stay_focused = true,
 })
 

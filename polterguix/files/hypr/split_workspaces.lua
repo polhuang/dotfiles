@@ -24,11 +24,13 @@ function M.setup(opts)
 
         for slot = 1, count do
             local ws_id = offset + slot
+            local is_default = (opts.start_workspace and ws_id == opts.start_workspace)
+                or (not (opts.start_workspace and idx == 1) and slot == 1)
             hl.workspace_rule({
                 workspace = tostring(ws_id),
                 monitor = mon_name,
                 persistent = true,
-                default = (slot == 1),
+                default = is_default,
             })
         end
     end
