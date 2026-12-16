@@ -196,7 +196,7 @@ hl.animation({ leaf = "layers",           enabled = true, speed = 2.5, bezier = 
 hl.animation({ leaf = "layersIn",         enabled = true, speed = 2.5, bezier = "easeOutQuint", style = "fade" })
 hl.animation({ leaf = "layersOut",        enabled = true, speed = 2,   bezier = "quick",        style = "fade" })
 hl.animation({ leaf = "workspaces",       enabled = true, speed = 4,   bezier = "overshot",     style = "slide" })
-hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3,   bezier = "easeOutQuint", style = "slidevert" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3,   bezier = "easeOutQuint", style = "slide" })
 
 ---------------------
 ---- KEYBINDINGS ----
