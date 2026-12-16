@@ -41,3 +41,24 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 10%-"), { lo
 ----------------------------
 
 require("base")
+
+-------------------------------
+---- LAPTOP OPTIMIZATIONS -----
+-------------------------------
+
+hl.config({
+    decoration = {
+        blur = {
+            passes = 1, -- lighter blur for laptop battery life
+        },
+    },
+    xwayland = {
+        force_zero_scaling = true, -- crisp XWayland apps at scale = 2
+    },
+})
+
+hl.gesture({
+    fingers   = 3,
+    direction = "horizontal",
+    action    = "workspace",
+})

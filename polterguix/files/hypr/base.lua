@@ -116,6 +116,10 @@ hl.config({
         resize_on_border = false,
         allow_tearing    = false,
         layout           = "dwindle",
+
+        snap = {
+            enabled = true,
+        },
     },
 
     decoration = {
@@ -129,6 +133,7 @@ hl.config({
             size           = 4,
             passes         = 2,
             ignore_opacity = false,
+            xray           = true,
         },
 
         shadow = {
@@ -148,14 +153,23 @@ hl.config({
     },
 
     misc = {
-        force_default_wallpaper = 0,
-        disable_hyprland_logo   = true,
+        force_default_wallpaper  = 0,
+        disable_hyprland_logo    = true,
+        disable_splash_rendering = true,
+        close_special_on_empty   = true,
+        focus_on_activate        = true,
+    },
+
+    cursor = {
+        inactive_timeout = 5,
     },
 
     input = {
         follow_mouse         = 1,
         resolve_binds_by_sym = true,
         sensitivity          = 0,
+        repeat_rate          = 40,
+        repeat_delay         = 250,
 
         touchpad = {
             natural_scroll = true,
@@ -167,20 +181,22 @@ hl.config({
 ---- ANIMATIONS ----
 --------------------
 
-hl.curve("myBezier",  { type = "bezier", points = { { 0.05, 0.9 },  { 0.1, 1.05 }  } })
-hl.curve("myBezier2", { type = "bezier", points = { { 0.65, 0 },    { 0.35, 1 }    } })
-hl.curve("linear",    { type = "bezier", points = { { 0, 0 },       { 1, 1 }       } })
-hl.curve("slow",      { type = "bezier", points = { { 0, 0.85 },    { 0.3, 1 }     } })
-hl.curve("overshot",  { type = "bezier", points = { { 0.7, 0.6 },   { 0.1, 1.1 }   } })
-hl.curve("bounce",    { type = "bezier", points = { { 1, 1.6 },     { 0.1, 0.85 }  } })
-hl.curve("slingshot", { type = "bezier", points = { { 1, -1 },      { 0.15, 1.25 } } })
+hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
+hl.curve("quick",        { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 }  } })
+hl.curve("overshot",     { type = "bezier", points = { { 0.7, 0.6 }, { 0.1, 1.1 } } })
+hl.curve("snappy",       { type = "spring", mass = 1, stiffness = 320, dampening = 26 })
 
-hl.animation({ leaf = "windows",     enabled = true, speed = 5,  bezier = "bounce",   style = "popin" })
-hl.animation({ leaf = "border",      enabled = true, speed = 20, bezier = "default" })
-hl.animation({ leaf = "fade",        enabled = true, speed = 5,  bezier = "overshot" })
-hl.animation({ leaf = "workspaces",  enabled = true, speed = 6,  bezier = "overshot", style = "slide" })
-hl.animation({ leaf = "windowsIn",   enabled = true, speed = 5,  bezier = "slow",     style = "popin" })
-hl.animation({ leaf = "windowsMove", enabled = true, speed = 5,  bezier = "default" })
+hl.animation({ leaf = "windows",          enabled = true, speed = 4,   spring = "snappy",       style = "popin 85%" })
+hl.animation({ leaf = "windowsIn",        enabled = true, speed = 3.5, spring = "snappy",       style = "popin 85%" })
+hl.animation({ leaf = "windowsOut",       enabled = true, speed = 2.5, bezier = "quick",        style = "popin 85%" })
+hl.animation({ leaf = "windowsMove",      enabled = true, speed = 3.5, spring = "snappy" })
+hl.animation({ leaf = "border",           enabled = true, speed = 6,   bezier = "easeOutQuint" })
+hl.animation({ leaf = "fade",             enabled = true, speed = 3,   bezier = "easeOutQuint" })
+hl.animation({ leaf = "layers",           enabled = true, speed = 2.5, bezier = "easeOutQuint" })
+hl.animation({ leaf = "layersIn",         enabled = true, speed = 2.5, bezier = "easeOutQuint", style = "fade" })
+hl.animation({ leaf = "layersOut",        enabled = true, speed = 2,   bezier = "quick",        style = "fade" })
+hl.animation({ leaf = "workspaces",       enabled = true, speed = 4,   bezier = "overshot",     style = "slide" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3,   bezier = "easeOutQuint", style = "slidevert" })
 
 ---------------------
 ---- KEYBINDINGS ----

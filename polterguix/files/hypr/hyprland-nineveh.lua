@@ -38,7 +38,14 @@ hl.env("HYPRCURSOR_SIZE", "24")
 
 hl.config({
     cursor = {
-        no_hardware_cursors = true,
+        no_hardware_cursors = false, -- flip back to true if cursor flicker appears on Nvidia
+    },
+    misc = {
+        vrr = 2, -- fullscreen VRR (Gigabyte M28U is VRR-capable)
+    },
+    render = {
+        direct_scanout        = 2, -- auto direct scanout for games
+        new_render_scheduling = true,
     },
     opengl = {
         nvidia_anti_flicker = false,
