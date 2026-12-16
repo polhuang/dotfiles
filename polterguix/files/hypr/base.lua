@@ -384,7 +384,7 @@ hl.window_rule({
 
 -- launch apps automatically when special workspaces are opened empty
 hl.workspace_rule({ workspace = "special:lefty",    on_created_empty = prog.editor })
-hl.workspace_rule({ workspace = "special:emacs",    on_created_empty = prog.editor })
+hl.workspace_rule({ workspace = "special:emacs",    on_created_empty = prog.editor, animation = "slidefade -100%" })
 hl.workspace_rule({ workspace = "special:openclaw", on_created_empty = prog.openclaw })
 hl.workspace_rule({ workspace = "special:agenda",   on_created_empty = prog.agenda })
 hl.workspace_rule({ workspace = "special:mail",     on_created_empty = prog.mail })
