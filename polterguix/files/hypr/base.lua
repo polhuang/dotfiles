@@ -172,7 +172,6 @@ hl.curve("slow",      { type = "bezier", points = { { 0, 0.85 },    { 0.3, 1 }  
 hl.curve("overshot",  { type = "bezier", points = { { 0.7, 0.6 },   { 0.1, 1.1 }   } })
 hl.curve("bounce",    { type = "bezier", points = { { 1, 1.6 },     { 0.1, 0.85 }  } })
 hl.curve("slingshot", { type = "bezier", points = { { 1, -1 },      { 0.15, 1.25 } } })
-hl.curve("nice",      { type = "bezier", points = { { 0, 6.9 },     { 0.5, -4.20 } } })
 
 hl.animation({ leaf = "windows",     enabled = true, speed = 5,  bezier = "bounce",   style = "popin" })
 hl.animation({ leaf = "border",      enabled = true, speed = 20, bezier = "default" })
