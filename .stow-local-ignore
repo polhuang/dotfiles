@@ -4,5 +4,9 @@ misc
 LICENSE
 /.config/hypr/hyprland.conf
 /.config/hypr/hyprland-base.conf
+/.config/hypr/hyprland.lua
+/.config/hypr/base.lua
+/.config/hypr/actions.lua
+/.config/hypr/split_workspaces.lua
 .zshrc
 ^/.*\.org

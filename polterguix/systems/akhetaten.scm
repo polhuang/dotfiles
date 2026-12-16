@@ -176,11 +176,16 @@
                     (add-keys-to-agent "confirm")))
           (simple-service 'dotfiles
                           home-xdg-configuration-files-service-type
-                          `(("hypr/hyprland.conf"  ,(local-file "../files/hypr/hyprland-akhetaten.conf"))
-                            ("hypr/hyprland-base.conf"  ,(local-file "../files/hypr/hyprland-base.conf"))
-                            ("waybar/style.css"  ,(local-file "../files/waybar/style-akhetaten.css"))
-                            ("waybar/theme.css"  ,(local-file "../files/waybar/theme.css"))
-                            ("waybar/config"  ,(local-file "../files/waybar/config"))))
+                          `(("hypr/hyprland.lua"      ,(local-file "../files/hypr/hyprland-akhetaten.lua"))
+                            ("hypr/base.lua"          ,(local-file "../files/hypr/base.lua"))
+                            ("hypr/actions.lua"       ,(local-file "../files/hypr/actions.lua"))
+                            ;; Keep legacy .conf deployed until Guix System upgrades Hyprland to 0.55+
+                            ;; (Hyprland >= 0.55 ignores .conf when hyprland.lua is present)
+                            ("hypr/hyprland.conf"     ,(local-file "../files/hypr/hyprland-akhetaten.conf"))
+                            ("hypr/hyprland-base.conf",(local-file "../files/hypr/hyprland-base.conf"))
+                            ("waybar/style.css"       ,(local-file "../files/waybar/style-akhetaten.css"))
+                            ("waybar/theme.css"       ,(local-file "../files/waybar/theme.css"))
+                            ("waybar/config"          ,(local-file "../files/waybar/config"))))
 
           (service home-dbus-service-type)
           (service home-pipewire-service-type)

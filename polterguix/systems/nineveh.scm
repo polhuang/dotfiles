@@ -89,8 +89,10 @@
         
         (simple-service 'dotfiles
                         home-xdg-configuration-files-service-type
-                        `(("hypr/hyprland.conf"  ,(local-file "../files/hypr/hyprland-nineveh.conf"))
-                          ("hypr/hyprland-base.conf"  ,(local-file "../files/hypr/hyprland-base.conf"))))
+                        `(("hypr/hyprland.lua"         ,(local-file "../files/hypr/hyprland-nineveh.lua"))
+                          ("hypr/base.lua"             ,(local-file "../files/hypr/base.lua"))
+                          ("hypr/actions.lua"          ,(local-file "../files/hypr/actions.lua"))
+                          ("hypr/split_workspaces.lua" ,(local-file "../files/hypr/split_workspaces.lua"))))
 
         (simple-service 'dotfiles
                         home-xdg-configuration-files-service-type

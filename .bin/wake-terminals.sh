@@ -1,9 +1,9 @@
 #!/usr/bin/env sh
 
-kitty_pids=$(hyprctl clients | grep -A5 'class: .*kitty.*' | grep -B9 -v 'workspace: -83 (special:admin)' | grep 'pid' | awk '{print $2}')
+kitty_addrs=$(hyprctl clients -j | jq -r '.[] | select((.class | ascii_downcase | contains("kitty")) and .workspace.name != "special:admin") | .address')
 
-for pid in $kitty_pids; do
-    hyprctl dispatch focuswindow pid:$pid
+for addr in $kitty_addrs; do
+    hyprctl dispatch "hl.dsp.focus({ window = \"address:$addr\" })"
     sleep 0.1
     ydotool type q
 done
