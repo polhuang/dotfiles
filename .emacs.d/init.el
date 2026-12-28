@@ -15,15 +15,16 @@
 ;;;;;;;;;;;;;;;;;;;;;
 
 (defvar is-guix nil
-  "Variable indicating whether system is managed by guix.")
+  "Variable indicating whether system is guix.")
 
 (defvar is-mac nil
-  "Variable indicating whether system is managed by guix.")
+  "Variable indicating whether system is mac os.")
+
+(setq is-mac (eq system-type 'darwin))
 
 (when is-mac
   (setq mac-command-modifier 'meta))
 
-(setq is-mac (not (string-equal (system-name) "persepolis.local")))
 
 ;; define personal keybinding prefix (an unpragmatic keybinding repurposed for reprogrammed keyboard)
 (defvar my-map (make-sparse-keymap))
@@ -39,7 +40,9 @@
                                     "sounds/bell_multiple.wav"
                                   "sounds/bell.wav")
                                 user-emacs-directory)))
-    (start-process-shell-command "org" nil (concat "aplay " file))))
+    (let ((player (executable-find (if is-mac "afplay" "aplay"))))
+      (when (and player (file-readable-p file))
+        (start-process "org-alarm" nil player file)))))
 
 (setq warning-suppress-log-types '((files missing-lexbind-cookie)))
 
@@ -57,11 +60,16 @@
                          ("elpa" . "https://elpa.gnu.org/packages/")
   			 ("nongnu" . "https://elpa.nongnu.org/nongnu/")))
 
+(package-initialize)
+
 ;; refresh package lists
  (unless package-archive-contents
    (package-refresh-contents))
 
 ;; straight package manager
+;; Intentional split: package.el manages :ensure packages; straight manages
+;; explicit :straight recipes.  Acknowledge straight's generic mixed-use warning.
+(setq straight-package--warning-displayed t)
 (defvar bootstrap-version)
 (let ((bootstrap-file
        (expand-file-name "straight/repos/straight.el/bootstrap.el" user-emacs-directory))
@@ -121,6 +129,10 @@
 (use-package cherry-seoul256-theme
   :straight (cherry-seoul256 :type git :host github :repo "polhuang/cherry-seoul256")
   :demand t
+  :init
+  ;; The theme uses palette index 256 for inherited foreground colors.
+  (defvar cherry-seoul256-override-colors-alist nil)
+  (add-to-list 'cherry-seoul256-override-colors-alist '(256 . unspecified))
   :custom
   (cherry-seoul256-background 233)
   :config
@@ -194,11 +206,13 @@
 
 ;; frame + window management
 (use-package activities
+  :ensure t
   :config
   (activities-mode))
 
 ;; transparency
-(add-to-list 'default-frame-alist '(alpha-background . 65))
+(add-to-list 'default-frame-alist '(alpha-background . 0.8))
+(set-frame-parameter nil 'ns-background-blur 50)
 
 (defun my/increase-transparency ()
     "Increase frame transparency by 10 (make more transparent)."
@@ -393,7 +407,7 @@ Each element is a cons cell (FONT-NAME . HEIGHT).")
 (use-package alert
   :ensure nil
   :custom
-  (alert-default-style 'notifications))
+  (alert-default-style (if is-mac 'osx-notifier 'notifications)))
 
 ;; display line numbers
 (require 'display-line-numbers)
@@ -547,7 +561,7 @@ Each element is a cons cell (FONT-NAME . HEIGHT).")
   (org-directory "~/org")
   (org-indent-mode-turns-off-org-adapt-indentation nil)
   (org-startup-with-inline-images t)
-  (org-startup-with-latex-preview t)
+  ;; (org-startup-with-latex-preview t)
   (org-preview-latex-default-process 'dvipng)
   (org-agenda-files '("~/org/agenda/personal.org" "~/org/agenda/work.org" "~/org/agenda/inbox.org" "~/org/agenda/habits.org" "~/org/agenda/schedule.org" "~/org/agenda/activities.org"))
   (org-agenda-format-date (lambda (date)
@@ -790,6 +804,24 @@ Each element is a cons cell (FONT-NAME . HEIGHT).")
     :custom
     (org-notify-timestamp-types '(:deadline :scheduled))
     :config
+    (defvar my/org-notify-running nil)
+    (defun my/org-notify-background-safe (original &rest args)
+      "Avoid nested prompts and unavailable agenda files in reminder scans."
+      (unless (or my/org-notify-running (active-minibuffer-window))
+        (let ((my/org-notify-running t)
+              (org-agenda-skip-unavailable-files t))
+          (apply original args))))
+    (advice-add 'org-notify-process :around #'my/org-notify-background-safe)
+
+    ;; macOS lacks D-Bus notification actions.  Keep show/done/snooze
+    ;; controls available through org-notify's existing Emacs window UI.
+    (defun my/org-notify-platform-notify (original plist)
+      "Use actionable Emacs reminders on macOS, desktop alerts elsewhere."
+      (if is-mac
+          (org-notify-action-window plist)
+        (funcall original plist)))
+    (advice-add 'org-notify-action-notify :around #'my/org-notify-platform-notify)
+
     (defun my/alarm-long (&rest _)
       "Wrapper function for alarm to fit :actions list below"
       (my/alarm "long"))
@@ -820,7 +852,9 @@ Each element is a cons cell (FONT-NAME . HEIGHT).")
 ;; add snooze functionality to org-notify
 (use-package org-notify-snooze
   :if (file-exists-p "~/projects/org-notify-snooze/org-notify-snooze.el")
-  :load-path "~/projects/org-notify-snooze")
+  :load-path "~/projects/org-notify-snooze"
+  :custom
+  (org-notify-snooze-expire-after-seconds (* 60 60)))
 
 ;; org-pomodoro
 (defun my/pomodoro-finished-alert ()
@@ -830,7 +864,7 @@ Each element is a cons cell (FONT-NAME . HEIGHT).")
          :severity 'high
          :title "Pomodoro session finished!"
          :category 'org-pomodoro
-         :style 'notifications
+         :style alert-default-style
          :persistent t))
 
 (defun my/pomodoro-break-finished-alert ()
@@ -840,7 +874,7 @@ Each element is a cons cell (FONT-NAME . HEIGHT).")
          :severity 'high
          :title "Pomodoro break finished!"
          :category 'org-pomodoro
-         :style 'notifications
+         :style alert-default-style
          :persistent t))
 
 (use-package org-pomodoro
@@ -851,7 +885,7 @@ Each element is a cons cell (FONT-NAME . HEIGHT).")
   (org-pomodoro-keep-killed-pomodoro-time t)
   (org-pomodoro-format "%s")
   (org-clock-clocked-in-display nil)
-  (setq org-pomodoro-ticking-sound t))
+  (org-pomodoro-ticking-sound t))
 
 ;; remind me to clock in/out
 (use-package org-clock-reminder
@@ -873,13 +907,10 @@ Each element is a cons cell (FONT-NAME . HEIGHT).")
   (org-clock-reminder-inactive-notifications-p t)
   :config
   (org-clock-reminder-mode 1)
-  ;; replace function to configure urgency, timeout, icon
   (defun org-clock-reminder-notify (title message)
-    (let ((icon-path (org-clock-reminder--icon)))
-      (notifications-notify :title title
-                            :body message
-                            :transient t
-                            :timeout 30000))))
+    "Send clock reminders using the platform's alert backend."
+    (alert message :title title :category 'org-clock-reminder
+           :style alert-default-style)))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; hydra ----------------------------------------------------------------------- ;;
@@ -1617,6 +1648,7 @@ T - tag prefix
 
 ;; tempel
 (use-package tempel
+  :ensure t
   :init
 
   ;; setup completion at point
@@ -1929,6 +1961,13 @@ Otherwise, call eat."
 ;;;;;;;;;;;
 
 ;; magit
+;; Magit requires a newer Transient than the one bundled with Emacs 30.
+(unless (package-installed-p 'transient '(0 12))
+  (package-refresh-contents)
+  (let ((package-install-upgrade-built-in t))
+    (package-install 'transient)))
+(require 'transient)
+
 (use-package magit
   :ensure t)
 
@@ -2170,7 +2209,6 @@ Otherwise, call eat."
   :ensure t
   :custom
   (dashboard-banner-logo-title "~~ HI POL ~~")
-  (dashboard-startup-banner "~/.dotfiles/.emacs.d/dashboard-banner.txt")
   (dashboard-footer-messages '("Time saved by emacs: 5 days 11 hours 47 minutes \nTime spent editing emacs config: 615 days 11 hours 38 minutes"))
   (dashboard-agenda-prefix-format "%-15:c %-16s")
   (dashboard-agenda-time-string-format "%m-%d %H:%M")
@@ -2187,11 +2225,31 @@ Otherwise, call eat."
   :config
   (dashboard-setup-startup-hook))
 
+;; Function to update dashboard banner based on frame width
+(defun pol/update-dashboard-banner ()
+  "Update dashboard banner based on current frame width."
+  (setq dashboard-startup-banner
+        (if (< (frame-width) 70)
+            "~/.dotfiles/.emacs.d/dashboard-banner-sm.txt"
+          "~/.dotfiles/.emacs.d/dashboard-banner.txt")))
+
+;; Set initial banner
+(pol/update-dashboard-banner)
+
 ;; refresh buffer after UI components load (necessary for emacs-daemon/czlient)
 (add-hook 'server-after-make-frame-hook
           (lambda ()
             (when (equal (buffer-name) "*dashboard*")
-              (revert-buffer))))
+              (pol/update-dashboard-banner)
+              (dashboard-refresh-buffer))))
+
+;; Update banner when window configuration changes
+(add-hook 'window-configuration-change-hook
+          (lambda ()
+            (when (and (equal (buffer-name) "*dashboard*")
+                       (fboundp 'dashboard-refresh-buffer))
+              (pol/update-dashboard-banner)
+              (dashboard-refresh-buffer))))
 
 ;; helpful
 (use-package helpful
@@ -2261,7 +2319,9 @@ Otherwise, call eat."
 (use-package elcord
   :ensure t
   :hook (emacs-startup . elcord-mode)
-  :custom (elcord-idle-message "call me maybe?"))
+  :custom
+  (elcord-idle-message "call me maybe?")
+  (elcord-quiet t))
 
 ;; erc (irc)
 (use-package erc
@@ -2296,6 +2356,31 @@ Otherwise, call eat."
   (load (expand-file-name "private/gcal-credentials.el" user-emacs-directory))
 
   :config
+  (defconst my/calendar-excluded-titles
+    '("▲ Team Meditation with Jeremy (AM Session)"
+      "▲ Team Meditation with Jeremy (PM Session)"
+      "❇️ Body Doubling: Working Session"
+      "[Weekly] Submit your Athena 5x5"
+      "DD: Weekly Office Hours (Optional)"
+      "[Quick and Zoom] Demo Days"
+      "[Zoom] CEO Fireside Chat"
+      "Make sure forecast and PG are done"
+      "Company All Hands"
+      "DNB"
+      "Prep (ok to book important meetings)"
+      "▵ Startup Dig Deep ▵")
+    "Exact Google Calendar titles to exclude from calendar imports.")
+
+  (defun my/calendar-excluded-title-p (title)
+    "Return non-nil if TITLE exactly matches a standing calendar exclusion."
+    (member title my/calendar-excluded-titles))
+
+  (defun my/org-gcal-include-event-p (event)
+    "Exclude unwanted EVENT titles before org-gcal imports them."
+    (not (my/calendar-excluded-title-p (plist-get event :summary))))
+
+  (add-hook 'org-gcal-fetch-event-filters #'my/org-gcal-include-event-p)
+
   (defun my/clear-extra-gcal-timestamps ()
     "Remove all lines in the current buffer that start with '<'.
 This clears timestamps org-gcal puts into the org-gcal drawer after sync."
@@ -2307,20 +2392,14 @@ This clears timestamps org-gcal puts into the org-gcal drawer after sync."
   (defun my/delete-unwanted-gcal-entries ()
     "Delete calendar entries with specific titles after org-gcal sync."
     (interactive)
-    (let ((unwanted-titles '("Body Doubling: Working Session"
-                            "▵ Global Startups Sales All Hands ▵"
-                            "▲ Team Meditation with Jeremy"
-                            "▲ Team Meditation with Jeremy (AM Session)"
-                            "Demo Doys"
-                            "[Quick and Zoom] Demo Days"
-                            "[Zoom] CEO Fireside Chat"
-                            "Enablement Office Hours [bi-weekly]"
-                            "Submit Your Forecast in Athena"
-                            "FY27 VCPQ quoting - Office hours"
-                            "▵ Startup Dig Deep + KYC ▵"
-                            "❇️ Body Doubling: Working Session"
-                            "Crossbeam Office Hours [Sales Team]: Accelerate Partner Pipeline & Deals"
-                            "DD: Weekly Office Hours (Optional)"))
+    (let ((unwanted-titles
+           (append my/calendar-excluded-titles
+                   '("▵ Global Startups Sales All Hands ▵"
+                     "Crossbeam Office Hours [Sales Team]: Accelerate Partner Pipeline & Deals"
+                     "Enablement Office Hours [bi-weekly]"
+                     "Submit Your Forecast in Athena"
+                     "FY27 VCPQ quoting - Office hours"
+                     "▵ Startup Dig Deep + KYC ▵")))
           (schedule-file (expand-file-name "~/org/agenda/schedule.org")))
       (when (file-exists-p schedule-file)
         (with-current-buffer (find-file-noselect schedule-file)
@@ -2420,6 +2499,8 @@ Add :notify: event on import."
   (ticktick-sync-file "~/org/ticktick.org")
   (ticktick-autosync nil)
   :config
+  (setf (alist-get "683306138f08be91bbc375c4" ticktick-project-files nil nil #'equal)
+        (expand-file-name "~/org/agenda/work.org"))
   (let ((auth-info (auth-source-user-and-password "ticktick.com")))
     (when auth-info
       (setq ticktick-client-id (car auth-info))
@@ -2439,7 +2520,8 @@ Add :notify: event on import."
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
  '(package-vc-selected-packages
-   '((emacsslack :url "https://github.com/emacs-slack/emacs-slack"))))
+   '((org-roam-dailies-tasklog :url
+			       "https://github.com/polhuang/org-roam-dailies-tasklog"))))
 
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
