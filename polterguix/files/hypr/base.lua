@@ -226,7 +226,7 @@ hl.bind(mainMod .. " + SHIFT + EQUAL", hl.dsp.exec_cmd(prog.clear_notifications)
 
 -- modify window
 hl.bind(mainMod .. " + CTRL + F", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + CTRL + M", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+hl.bind(mainMod .. " + CTRL + M", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { dont_inhibit = true })
 hl.bind(mainMod .. " + CTRL + D", hl.dsp.window.pseudo())
 
 -- focus current window (big)
@@ -253,7 +253,7 @@ hl.bind(mainMod .. " + down",  hl.dsp.window.resize({ x = 0,   y = 20,  relative
 -- cycle focus / previous window / previous workspace
 hl.bind(mainMod .. " + O",      hl.dsp.window.cycle_next())
 hl.bind(mainMod .. " + TAB",    hl.dsp.focus({ last = true }))
-hl.bind(mainMod .. " + ESCAPE", hl.dsp.focus({ workspace = "previous" }))
+hl.bind(mainMod .. " + ESCAPE", hl.dsp.focus({ workspace = "previous" }), { dont_inhibit = true })
 
 -- focus mode & window type views
 hl.bind(mainMod .. " + F",        actions.focus_mode)

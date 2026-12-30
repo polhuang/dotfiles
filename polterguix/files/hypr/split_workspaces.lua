@@ -53,14 +53,14 @@ function M.setup(opts)
 
         hl.bind(mod .. " + " .. key, function()
             hl.dispatch(hl.dsp.focus({ workspace = resolve_workspace(slot) }))
-        end)
+        end, { dont_inhibit = true }) -- work even when RustDesk etc. grab the keyboard
 
         hl.bind(move_mod .. " + " .. key, function()
             hl.dispatch(hl.dsp.window.move({
                 workspace = resolve_workspace(slot),
                 follow = false,
             }))
-        end)
+        end, { dont_inhibit = true })
     end
 
     if opts.start_workspace then
