@@ -36,3 +36,5 @@
 
 /polternix/flake.lock
 /.stfolder/
+/.emacs.d/ticktick/
+/.emacs.d/var/

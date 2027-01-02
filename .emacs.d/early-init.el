@@ -1,4 +1,6 @@
 ;;;  -*- lexical-binding: t; -*-
+;; Packages are activated explicitly in init.el before straight is bootstrapped.
+(setq package-enable-at-startup nil)
 
 ;; increase GC threshold during startup (reset in init.el)
 (setq gc-cons-threshold most-positive-fixnum
